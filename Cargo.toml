@@ -1,0 +1,26 @@
+[package]
+name = "candle-bug-6-qwen2-causal-mask"
+version = "0.1.0"
+edition = "2021"
+description = "Reproducer for huggingface/candle Bug #6: Qwen2 prepare_attention_mask is bidirectional"
+license = "Apache-2.0 OR MIT"
+publish = false
+
+# Per C5 (Constraints & Fallbacks in the supremum tracker): pin to git rev,
+# not crates.io version. Crates.io can yank; git SHAs are immutable.
+# Commit 7c7a8c570e6a16ea24cc30a7501c8ffbbdb51680 is the "Bump candle
+# version to 0.10.2" commit (PR #3441), dated 2026-04-01. This is the
+# canonical reference state for 0.10.2 in the candle git tree (no
+# upstream tag exists for 0.10.2 — verified via gh api).
+[dependencies]
+candle-core = { git = "https://github.com/huggingface/candle", rev = "7c7a8c570e6a16ea24cc30a7501c8ffbbdb51680", default-features = false }
+
+# Per C6: must compile with --no-default-features. CUDA/Metal are not
+# required to demonstrate this bug — it's a pure mask-construction bug
+# observable on CPU.
+[features]
+default = []
+
+[[bin]]
+name = "bug-6-repro"
+path = "src/main.rs"
